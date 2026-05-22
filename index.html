@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead Desk</title>
+  <style>
+    :root {
+      --ink: #182026;
+      --muted: #60717f;
+      --line: #d7e0e7;
+      --bg: #f4f7f8;
+      --panel: #ffffff;
+      --brand: #116d6e;
+      --brand-dark: #0c5455;
+      --good: #b8f0ce;
+      --warn: #fff176;
+      --orange: #ffb74d;
+      --bad: #ff8a80;
+      --purple: #d7b7ff;
+      --hold: #b6d7f2;
+      --soft: #e9f2f2;
+      --shadow: 0 10px 30px rgba(16, 32, 40, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .login-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        linear-gradient(rgba(9, 44, 45, .72), rgba(9, 44, 45, .72)),
+        url("https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=80") center/cover;
+    }
+
+    .login-box {
+      width: min(420px, 100%);
+      background: var(--panel);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .login-box h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+
+    .login-box p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #293944;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 40px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .primary {
+      background: var(--brand);
+      color: #fff;
+      border-radius: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      font-weight: 700;
+    }
+
+    .primary:hover { background: var(--brand-dark); }
+
+    .secondary {
+      background: #e6eeee;
+      color: #173436;
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      font-weight: 700;
+    }
+
+    .danger {
+      background: #fff0ee;
+      color: #9f2b24;
+      border: 1px solid #ffc4bd;
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      font-weight: 700;
+    }
+
+    .retrieve {
+      background: #eef8f0;
+      color: #17623a;
+      border: 1px solid #bfe6cb;
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      font-weight: 700;
+    }
+
+    .hint, .error {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .hint { color: var(--muted); }
+    .error { color: #b3261e; min-height: 18px; }
+
+    .notice {
+      background: #edf7f7;
+      border: 1px solid #c7dfdf;
+      border-radius: 8px;
+      padding: 14px;
+      color: #183b3d;
+      line-height: 1.5;
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .credential-box {
+      background: #f7fbfb;
+      border: 1px solid #c7dfdf;
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .credential-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: Consolas, Monaco, monospace;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      line-height: 1.45;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--soft);
+      padding: 4px;
+      border-radius: 7px;
+    }
+
+    .tab {
+      border-radius: 5px;
+      min-height: 34px;
+      padding: 0 12px;
+      background: transparent;
+      color: #315154;
+      font-weight: 700;
+    }
+
+    .tab.active {
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(20, 40, 50, .12);
+      color: var(--ink);
+    }
+
+    main {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 28px;
+    }
+
+    .toolbar, .form-panel, .table-wrap, .kpi-grid, .users-grid {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(16, 32, 40, .04);
+    }
+
+    .toolbar {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, minmax(130px, .7fr)) auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .form-panel {
+      padding: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .form-grid .wide {
+      grid-column: span 2;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1100px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      background: #eef4f4;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    tbody tr[data-status="New"] { background: #fff; }
+    tbody tr[data-status="Follow up"] { background: var(--warn); }
+    tbody tr[data-status="Negotiating"] { background: var(--orange); }
+    tbody tr[data-status="On hold"] { background: var(--hold); }
+    tbody tr[data-status="Won"] { background: var(--good); }
+    tbody tr[data-status="Lost"] { background: var(--bad); }
+    tbody tr[data-status="Not suitable"] { background: var(--purple); }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: inline-grid;
+      place-items: center;
+      background: rgba(255, 255, 255, .78);
+      border: 1px solid rgba(0, 0, 0, .12);
+      color: #183336;
+      font-weight: 800;
+    }
+
+    .kpi-grid, .users-grid {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .kpi-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .kpi-toolbar .field {
+      min-width: 150px;
+      margin-bottom: 0;
+    }
+
+    .kpi-pill {
+      background: #e6eeee;
+      color: #173436;
+      border-radius: 6px;
+      min-height: 40px;
+      padding: 0 12px;
+      font-weight: 700;
+    }
+
+    .kpi-pill.active {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .kpi-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .rep-line {
+      display: grid;
+      grid-template-columns: 130px 1fr 88px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rep-line:last-child { border-bottom: 0; }
+
+    .bar {
+      height: 16px;
+      border-radius: 999px;
+      background: #e4ecec;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--brand);
+    }
+
+    .user-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 130px auto auto;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+    }
+
+    .user-row:last-child { border-bottom: 0; }
+
+    .user-heading {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .subhead {
+      margin: 14px 0 0;
+      font-size: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .toolbar .primary {
+        grid-column: 1 / -1;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      main { padding: 12px; }
+      .metrics, .toolbar, .form-grid, .rep-line, .user-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid .wide, .form-grid .full {
+        grid-column: auto;
+      }
+
+      .tabs {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .tab {
+        flex: 1 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-box">
+      <h1>Lead Desk</h1>
+      <p>Sales leads, follow-ups, ownership, and KPI in one shared view.</p>
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="primary" type="submit">Log in</button>
+      <p class="hint">Starter admin: <strong>admin</strong> / <strong>admin123</strong></p>
+      <div id="loginError" class="error"></div>
+    </form>
+  </section>
+
+  <section id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">LD</div>
+        <div>
+          <strong>Lead Desk</strong>
+          <span id="sessionLabel"></span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="tabs">
+          <button class="tab active" data-view="leads" type="button">Leads</button>
+          <button class="tab" data-view="kpi" type="button">KPI</button>
+          <button id="adminTab" class="tab hidden" data-view="admin" type="button">Admin</button>
+        </div>
+        <button id="logoutBtn" class="secondary" type="button">Log out</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="metrics">
+        <div class="metric"><span>Total leads</span><strong id="metricTotal">0</strong></div>
+        <div class="metric"><span>Need follow-up</span><strong id="metricFollow">0</strong></div>
+        <div class="metric"><span>Negotiating</span><strong id="metricNegotiating">0</strong></div>
+        <div class="metric"><span>Won</span><strong id="metricWon">0</strong></div>
+      </section>
+
+      <section id="leadsView">
+        <div class="toolbar">
+          <div class="field">
+            <label for="searchInput">Search client, location, note</label>
+            <input id="searchInput" placeholder="Type to search">
+          </div>
+          <div class="field">
+            <label for="salesFilter">Sales rep</label>
+            <select id="salesFilter"></select>
+          </div>
+          <div class="field">
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="">All statuses</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dateFilter">Follow-up before</label>
+            <input id="dateFilter" type="date">
+          </div>
+          <button id="resetFiltersBtn" class="danger" type="button">RESET</button>
+          <button id="newLeadBtn" class="primary" type="button">+ Lead</button>
+        </div>
+
+        <form id="leadForm" class="form-panel hidden">
+          <input id="leadId" type="hidden">
+          <div class="form-grid">
+            <div class="field">
+              <label for="leadSales">Sales rep</label>
+              <select id="leadSales" required></select>
+            </div>
+            <div class="field wide">
+              <label for="leadName">Potential client</label>
+              <input id="leadName" required>
+            </div>
+            <div class="field">
+              <label for="leadStatus">Status</label>
+              <select id="leadStatus" required></select>
+            </div>
+            <div class="field wide">
+              <label for="leadLocation">Location</label>
+              <input id="leadLocation">
+            </div>
+            <div class="field">
+              <label for="leadChase">Chase date</label>
+              <input id="leadChase" type="date">
+            </div>
+            <div class="field">
+              <label for="leadStop">Stop date</label>
+              <input id="leadStop" type="date">
+            </div>
+            <div class="field">
+              <label for="leadStart">Start contract</label>
+              <input id="leadStart" type="date">
+            </div>
+            <div class="field">
+              <label for="leadEnd">End contract</label>
+              <input id="leadEnd" type="date">
+            </div>
+            <div class="field full">
+              <label for="leadNote">Manager / sales note</label>
+              <textarea id="leadNote"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="cancelLeadBtn" class="secondary" type="button">Cancel</button>
+            <button class="primary" type="submit">Save lead</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Sales</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Chase</th>
+                <th>Stop</th>
+                <th>Start contract</th>
+                <th>End contract</th>
+                <th>Note</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leadRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="kpiView" class="kpi-grid hidden">
+        <h2>Sales KPI</h2>
+        <div class="kpi-toolbar">
+          <button class="kpi-pill active" type="button" data-kpi-period="all">All</button>
+          <button class="kpi-pill" type="button" data-kpi-period="today">Today</button>
+          <button class="kpi-pill" type="button" data-kpi-period="yesterday">Yesterday</button>
+          <button class="kpi-pill" type="button" data-kpi-period="thisWeek">This week</button>
+          <button class="kpi-pill" type="button" data-kpi-period="lastWeek">Last week</button>
+          <div class="field">
+            <label for="kpiMonth">Month</label>
+            <select id="kpiMonth">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kpiYear">Year</label>
+            <select id="kpiYear"></select>
+          </div>
+          <button id="kpiApplyMonthBtn" class="primary" type="button">Apply</button>
+        </div>
+        <div id="kpiSummary" class="kpi-summary"></div>
+        <div id="kpiRows"></div>
+      </section>
+
+      <section id="adminView" class="users-grid hidden">
+        <h2>Staff Access</h2>
+        <div class="notice">
+          <strong>How staff log in</strong>
+          Staff use this website link plus the username and password shown below. Managers can use "Log in as" to check exactly what a staff account can see.
+        </div>
+        <div id="createdCredential" class="credential-box hidden">
+          <strong>New staff login details</strong>
+          <pre id="credentialText"></pre>
+          <button id="copyCredentialBtn" class="secondary" type="button">Copy details</button>
+        </div>
+        <form id="userForm" class="form-grid">
+          <div class="field">
+            <label for="newUsername">Username</label>
+            <input id="newUsername" required>
+          </div>
+          <div class="field">
+            <label for="newPassword">Password</label>
+            <input id="newPassword" type="password" required>
+          </div>
+          <div class="field">
+            <label for="newRole">Role</label>
+            <select id="newRole">
+              <option value="sales">Sales</option>
+              <option value="manager">Manager</option>
+              <option value="admin">Admin</option>
+              <option value="superadmin">Superadmin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="primary" type="submit">Add user</button>
+          </div>
+        </form>
+        <h3 class="subhead">Active Staff</h3>
+        <div id="userRows"></div>
+        <h3 class="subhead">Archived Staff</h3>
+        <div id="archivedUserRows"></div>
+      </section>
+    </main>
+  </section>
+
+  <script>
+    const statuses = ["New", "Follow up", "Negotiating", "On hold", "Won", "Lost", "Not suitable"];
+    let db = { users: [], archivedUsers: [], leads: [] };
+    let currentUser = null;
+    let activeView = "leads";
+    let kpiPeriod = "all";
+
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error || "Something went wrong.");
+      }
+      return payload;
+    }
+
+    async function refreshData() {
+      const payload = await api("/api/data");
+      currentUser = payload.user;
+      db = { users: payload.users, archivedUsers: payload.archivedUsers || [], leads: payload.leads };
+      renderAll();
+    }
+
+    function canManageAll() {
+      return currentUser && ["admin", "manager"].includes(currentUser.role);
+    }
+
+    function canManageUsers() {
+      return currentUser && ["superadmin", "admin"].includes(currentUser.role);
+    }
+
+    function canArchiveUsers() {
+      return currentUser && currentUser.role === "superadmin";
+    }
+
+    function canViewStaff() {
+      return currentUser && ["superadmin", "admin", "manager"].includes(currentUser.role);
+    }
+
+    function canEditAnyLead() {
+      return currentUser && currentUser.role === "manager";
+    }
+
+    function canEditLead(lead) {
+      return canEditAnyLead() || lead.sales === currentUser.username;
+    }
+
+    function addOneMonth(dateValue) {
+      if (!dateValue) return "";
+      const [year, month, day] = dateValue.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      date.setMonth(date.getMonth() + 1);
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const dd = String(date.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function parseDate(value) {
+      if (!value) return null;
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function startOfDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function isSameDay(a, b) {
+      return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    function weekRange(offsetWeeks = 0) {
+      const today = startOfDay(new Date());
+      const day = today.getDay() || 7;
+      const start = new Date(today);
+      start.setDate(today.getDate() - day + 1 + (offsetWeeks * 7));
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      return { start, end };
+    }
+
+    function leadMatchesKpiPeriod(lead) {
+      if (kpiPeriod === "all") return true;
+      const date = parseDate(lead.chase);
+      if (!date) return false;
+      const today = startOfDay(new Date());
+      if (kpiPeriod === "today") return isSameDay(date, today);
+      if (kpiPeriod === "yesterday") {
+        const yesterday = new Date(today);
+        yesterday.setDate(today.getDate() - 1);
+        return isSameDay(date, yesterday);
+      }
+      if (kpiPeriod === "thisWeek" || kpiPeriod === "lastWeek") {
+        const range = weekRange(kpiPeriod === "thisWeek" ? 0 : -1);
+        return date >= range.start && date <= range.end;
+      }
+      if (kpiPeriod === "month") {
+        return date.getMonth() === Number($("kpiMonth").value) && date.getFullYear() === Number($("kpiYear").value);
+      }
+      return true;
+    }
+
+    function visibleLeads() {
+      const search = $("searchInput").value.trim().toLowerCase();
+      const sales = $("salesFilter").value;
+      const status = $("statusFilter").value;
+      const before = $("dateFilter").value;
+
+      return db.leads.filter((lead) => {
+        if (sales && lead.sales !== sales) return false;
+        if (status && lead.status !== status) return false;
+        if (before && (!lead.chase || lead.chase > before)) return false;
+        const haystack = [lead.name, lead.location, lead.note, lead.sales].join(" ").toLowerCase();
+        return !search || haystack.includes(search);
+      });
+    }
+
+    function salesUsers() {
+      return db.users.filter((user) => user.role === "sales" || user.role === "manager").map((user) => user.username);
+    }
+
+    function fillSelect(select, options, firstLabel = "") {
+      select.innerHTML = "";
+      if (firstLabel) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = firstLabel;
+        select.appendChild(option);
+      }
+      options.forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+    }
+
+    function renderKpiYearOptions() {
+      const select = $("kpiYear");
+      const years = [...new Set(db.leads.map((lead) => parseDate(lead.chase)?.getFullYear()).filter(Boolean))];
+      const thisYear = new Date().getFullYear();
+      if (!years.includes(thisYear)) years.push(thisYear);
+      years.sort((a, b) => b - a);
+      const current = select.value || String(thisYear);
+      select.innerHTML = "";
+      years.forEach((year) => {
+        const option = document.createElement("option");
+        option.value = String(year);
+        option.textContent = String(year);
+        select.appendChild(option);
+      });
+      select.value = years.includes(Number(current)) ? current : String(thisYear);
+      if (!$("kpiMonth").dataset.ready) {
+        $("kpiMonth").value = String(new Date().getMonth());
+        $("kpiMonth").dataset.ready = "true";
+      }
+    }
+
+    function renderFilters() {
+      const reps = salesUsers();
+      fillSelect($("salesFilter"), reps, "All reps");
+      fillSelect($("leadSales"), reps);
+      fillSelect($("statusFilter"), statuses, "All statuses");
+      fillSelect($("leadStatus"), statuses);
+      $("salesFilter").disabled = false;
+      if (!canManageAll()) {
+        $("leadSales").value = currentUser.username;
+        $("leadSales").disabled = true;
+      } else {
+        $("leadSales").disabled = !canEditAnyLead();
+      }
+      $("leadStop").readOnly = !canEditAnyLead();
+    }
+
+    function renderMetrics() {
+      const leads = visibleLeads();
+      $("metricTotal").textContent = leads.length;
+      $("metricFollow").textContent = leads.filter((lead) => lead.status === "Follow up").length;
+      $("metricNegotiating").textContent = leads.filter((lead) => lead.status === "Negotiating").length;
+      $("metricWon").textContent = leads.filter((lead) => lead.status === "Won").length;
+    }
+
+    function renderLeads() {
+      const rows = $("leadRows");
+      rows.innerHTML = "";
+      visibleLeads().forEach((lead, index) => {
+        const locked = !canEditLead(lead);
+        const tr = document.createElement("tr");
+        tr.dataset.status = lead.status;
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${escapeHtml(lead.sales)}</td>
+          <td>${escapeHtml(lead.name)}</td>
+          <td>${escapeHtml(lead.location || "-")}</td>
+          <td>${escapeHtml(lead.status)}</td>
+          <td>${formatDate(lead.chase)}</td>
+          <td>${formatDate(lead.stop)}</td>
+          <td>${formatDate(lead.start)}</td>
+          <td>${formatDate(lead.end)}</td>
+          <td>${escapeHtml(lead.note || "")}</td>
+          <td class="row-actions">
+            ${locked ? '<span class="hint">-</span>' : `<button class="icon-button" title="Edit lead" type="button" data-edit="${lead.id}">E</button>`}
+          </td>
+        `;
+        rows.appendChild(tr);
+      });
+    }
+
+    function renderKpi() {
+      const container = $("kpiRows");
+      const summary = $("kpiSummary");
+      renderKpiYearOptions();
+      const baseLeads = canManageAll() ? db.leads : db.leads.filter((lead) => lead.sales === currentUser.username);
+      const leads = baseLeads.filter(leadMatchesKpiPeriod);
+      const reps = [...new Set(leads.map((lead) => lead.sales))];
+      const maxTotal = Math.max(1, ...reps.map((rep) => leads.filter((lead) => lead.sales === rep).length));
+      const active = leads.filter((lead) => !["Won", "Lost", "Not suitable"].includes(lead.status)).length;
+      const won = leads.filter((lead) => lead.status === "Won").length;
+      container.innerHTML = "";
+      summary.innerHTML = `
+        <div class="metric"><span>KPI leads</span><strong>${leads.length}</strong></div>
+        <div class="metric"><span>Active</span><strong>${active}</strong></div>
+        <div class="metric"><span>Won</span><strong>${won}</strong></div>
+        <div class="metric"><span>Win rate</span><strong>${Math.round((won / Math.max(1, leads.length)) * 100)}%</strong></div>
+      `;
+
+      if (!leads.length) {
+        container.innerHTML = '<p class="hint">No leads match this KPI filter.</p>';
+        return;
+      }
+
+      reps.forEach((rep) => {
+        const owned = leads.filter((lead) => lead.sales === rep);
+        const repWon = owned.filter((lead) => lead.status === "Won").length;
+        const repActive = owned.filter((lead) => !["Won", "Lost", "Not suitable"].includes(lead.status)).length;
+        const line = document.createElement("div");
+        line.className = "rep-line";
+        line.innerHTML = `
+          <strong>${escapeHtml(rep)}</strong>
+          <div class="bar" title="${owned.length} total leads"><span style="width:${(owned.length / maxTotal) * 100}%"></span></div>
+          <span>${owned.length} leads</span>
+          <span></span>
+          <span class="hint">${repActive} active, ${repWon} won</span>
+          <span class="hint">${Math.round((repWon / Math.max(1, owned.length)) * 100)}% win</span>
+        `;
+        container.appendChild(line);
+      });
+
+      const table = document.createElement("div");
+      table.className = "table-wrap";
+      table.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Sales</th>
+              <th>Name</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Chase</th>
+              <th>Stop</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${leads.map((lead, index) => `
+              <tr data-status="${escapeHtml(lead.status)}">
+                <td>${index + 1}</td>
+                <td>${escapeHtml(lead.sales)}</td>
+                <td>${escapeHtml(lead.name)}</td>
+                <td>${escapeHtml(lead.location || "-")}</td>
+                <td>${escapeHtml(lead.status)}</td>
+                <td>${formatDate(lead.chase)}</td>
+                <td>${formatDate(lead.stop)}</td>
+                <td>${escapeHtml(lead.note || "")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      container.appendChild(table);
+    }
+
+    function renderUsers() {
+      const rows = $("userRows");
+      const archivedRows = $("archivedUserRows");
+      rows.innerHTML = "";
+      archivedRows.innerHTML = "";
+      const heading = document.createElement("div");
+      heading.className = "user-row user-heading";
+      heading.innerHTML = "<span>Username</span><span>Password</span><span>Role</span><span>Access</span><span>Admin</span>";
+      rows.appendChild(heading);
+
+      db.users.forEach((user) => {
+        const row = document.createElement("div");
+        row.className = "user-row";
+        row.innerHTML = `
+          <strong>${escapeHtml(user.username)}</strong>
+          <span>${escapeHtml(user.password || "")}</span>
+          <span>${escapeHtml(user.role)}</span>
+          <button class="secondary" type="button" data-login-user="${escapeHtml(user.username)}" ${user.username === currentUser.username ? "disabled" : ""}>Log in as</button>
+          <button class="danger" type="button" data-user-archive="${escapeHtml(user.username)}" ${!canArchiveUsers() || user.username === "admin" ? "disabled" : ""}>Archive</button>
+        `;
+        rows.appendChild(row);
+      });
+
+      const archivedHeading = document.createElement("div");
+      archivedHeading.className = "user-row user-heading";
+      archivedHeading.innerHTML = "<span>Username</span><span>Password</span><span>Role</span><span>Archived</span><span>Action</span>";
+      archivedRows.appendChild(archivedHeading);
+
+      if (!db.archivedUsers.length) {
+        const empty = document.createElement("div");
+        empty.className = "hint";
+        empty.textContent = "No archived staff.";
+        archivedRows.appendChild(empty);
+      }
+
+      db.archivedUsers.forEach((user) => {
+        const row = document.createElement("div");
+        row.className = "user-row";
+        row.innerHTML = `
+          <strong>${escapeHtml(user.username)}</strong>
+          <span>${escapeHtml(user.password || "")}</span>
+          <span>${escapeHtml(user.role)}</span>
+          <span>${user.archivedAt ? formatDate(user.archivedAt.slice(0, 10)) : "-"}</span>
+          <button class="retrieve" type="button" data-user-retrieve="${escapeHtml(user.username)}" ${!canArchiveUsers() ? "disabled" : ""}>Retrieve</button>
+        `;
+        archivedRows.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderMetrics();
+      renderLeads();
+      renderKpi();
+      renderUsers();
+      $("adminTab").classList.toggle("hidden", !canViewStaff());
+      $("userForm").classList.toggle("hidden", !canManageUsers());
+      $("newRole").querySelector('option[value="superadmin"]').disabled = !canArchiveUsers();
+      $("sessionLabel").textContent = `${currentUser.username} - ${currentUser.role}`;
+    }
+
+    function showView(view) {
+      activeView = view;
+      ["leads", "kpi", "admin"].forEach((name) => {
+        $(`${name}View`).classList.toggle("hidden", name !== view);
+      });
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.view === view);
+      });
+    }
+
+    function openLeadForm(lead = null) {
+      $("leadForm").classList.remove("hidden");
+      $("leadId").value = lead?.id || "";
+      $("leadSales").value = lead?.sales || (canEditAnyLead() ? salesUsers()[0] : currentUser.username);
+      $("leadName").value = lead?.name || "";
+      $("leadLocation").value = lead?.location || "";
+      $("leadStatus").value = lead?.status || "New";
+      $("leadChase").value = lead?.chase || "";
+      $("leadStop").value = lead?.stop || addOneMonth($("leadChase").value);
+      $("leadStart").value = lead?.start || "";
+      $("leadEnd").value = lead?.end || "";
+      $("leadNote").value = lead?.note || "";
+      $("leadName").focus();
+    }
+
+    function closeLeadForm() {
+      $("leadForm").classList.add("hidden");
+      $("leadForm").reset();
+      $("leadId").value = "";
+    }
+
+    function formatDate(value) {
+      if (!value) return "-";
+      const [year, month, day] = value.split("-");
+      return `${Number(day)}/${Number(month)}/${year}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = $("loginUser").value.trim();
+      const password = $("loginPass").value;
+      try {
+        const payload = await api("/api/login", {
+          method: "POST",
+          body: JSON.stringify({ username, password })
+        });
+        currentUser = payload.user;
+        $("loginScreen").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        await refreshData();
+        showView("leads");
+      } catch (error) {
+        $("loginError").textContent = error.message;
+        return;
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await api("/api/logout", { method: "POST", body: "{}" });
+      currentUser = null;
+      $("loginForm").reset();
+      $("app").classList.add("hidden");
+      $("loginScreen").classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (tab.dataset.view === "admin" && !canViewStaff()) return;
+        showView(tab.dataset.view);
+      });
+    });
+
+    ["searchInput", "salesFilter", "statusFilter", "dateFilter"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        renderMetrics();
+        renderLeads();
+      });
+    });
+
+    document.querySelectorAll("[data-kpi-period]").forEach((button) => {
+      button.addEventListener("click", () => {
+        kpiPeriod = button.dataset.kpiPeriod;
+        document.querySelectorAll("[data-kpi-period]").forEach((item) => {
+          item.classList.toggle("active", item.dataset.kpiPeriod === kpiPeriod);
+        });
+        renderKpi();
+      });
+    });
+
+    $("kpiApplyMonthBtn").addEventListener("click", () => {
+      kpiPeriod = "month";
+      document.querySelectorAll("[data-kpi-period]").forEach((item) => item.classList.remove("active"));
+      renderKpi();
+    });
+
+    $("newLeadBtn").addEventListener("click", () => openLeadForm());
+    $("cancelLeadBtn").addEventListener("click", closeLeadForm);
+    $("resetFiltersBtn").addEventListener("click", () => {
+      $("searchInput").value = "";
+      $("salesFilter").value = "";
+      $("statusFilter").value = "";
+      $("dateFilter").value = "";
+      renderMetrics();
+      renderLeads();
+    });
+    $("leadChase").addEventListener("change", () => {
+      if (!canEditAnyLead() || !$("leadStop").value) {
+        $("leadStop").value = addOneMonth($("leadChase").value);
+      }
+    });
+
+    $("leadForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const id = $("leadId").value;
+      const lead = {
+        id,
+        sales: canEditAnyLead() ? $("leadSales").value : currentUser.username,
+        name: $("leadName").value.trim(),
+        location: $("leadLocation").value.trim(),
+        status: $("leadStatus").value,
+        chase: $("leadChase").value,
+        stop: canEditAnyLead() ? $("leadStop").value : addOneMonth($("leadChase").value),
+        start: $("leadStart").value,
+        end: $("leadEnd").value,
+        note: $("leadNote").value.trim()
+      };
+
+      const duplicate = db.leads.find((item) => item.id !== id && item.name.toLowerCase() === lead.name.toLowerCase());
+      if (duplicate && !confirm(`${duplicate.name} is already owned by ${duplicate.sales}. Save anyway?`)) return;
+
+      try {
+        await api("/api/leads", { method: "POST", body: JSON.stringify(lead) });
+        closeLeadForm();
+        await refreshData();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    $("leadRows").addEventListener("click", (event) => {
+      const editId = event.target.dataset.edit;
+      if (editId) {
+        const lead = db.leads.find((item) => item.id === editId);
+        if (lead) openLeadForm(lead);
+      }
+    });
+
+    $("userForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = $("newUsername").value.trim();
+      const password = $("newPassword").value;
+      const role = $("newRole").value;
+      try {
+        await api("/api/users", { method: "POST", body: JSON.stringify({ username, password, role }) });
+        $("userForm").reset();
+        const details = [
+          "Lead Desk login",
+          `Website: ${location.origin}`,
+          `Username: ${username}`,
+          `Password: ${password}`,
+          `Role: ${role}`
+        ].join("\n");
+        $("credentialText").textContent = details;
+        $("createdCredential").classList.remove("hidden");
+        await refreshData();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    $("copyCredentialBtn").addEventListener("click", async () => {
+      const text = $("credentialText").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyCredentialBtn").textContent = "Copied";
+        setTimeout(() => $("copyCredentialBtn").textContent = "Copy details", 1200);
+      } catch {
+        alert(text);
+      }
+    });
+
+    function handleStaffAction(event) {
+      const loginUsername = event.target.dataset.loginUser;
+      if (loginUsername) {
+        api("/api/impersonate", { method: "POST", body: JSON.stringify({ username: loginUsername }) })
+          .then(async (payload) => {
+            currentUser = payload.user;
+            await refreshData();
+            showView("leads");
+          })
+          .catch((error) => alert(error.message));
+        return;
+      }
+
+      const archiveUsername = event.target.dataset.userArchive;
+      if (archiveUsername && confirm(`Archive user ${archiveUsername}? Their leads will stay in the system.`)) {
+        api(`/api/users/${encodeURIComponent(archiveUsername)}/archive`, { method: "POST", body: "{}" })
+          .then(refreshData)
+          .catch((error) => alert(error.message));
+        return;
+      }
+
+      const retrieveUsername = event.target.dataset.userRetrieve;
+      if (retrieveUsername && confirm(`Retrieve user ${retrieveUsername}?`)) {
+        api(`/api/users/${encodeURIComponent(retrieveUsername)}/retrieve`, { method: "POST", body: "{}" })
+          .then(refreshData)
+          .catch((error) => alert(error.message));
+      }
+    }
+
+    $("userRows").addEventListener("click", handleStaffAction);
+    $("archivedUserRows").addEventListener("click", handleStaffAction);
+
+    api("/api/me").then(async (payload) => {
+      if (!payload.user) return;
+      currentUser = payload.user;
+      $("loginScreen").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      await refreshData();
+      showView(activeView);
+    }).catch(() => {});
+  </script>
+</body>
+</html>

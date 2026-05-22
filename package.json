@@ -1,0 +1,13 @@
+{
+  "name": "lead-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple sales lead and KPI desk",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
